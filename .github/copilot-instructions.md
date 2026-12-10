@@ -1,0 +1,1 @@
+Lee y sigue estrictamente todas las reglas de arquitectura, seguridad y calidad definidas en `AGENTS.md` y los requisitos funcionales de `SPEC.md` en la raíz del repositorio. Trabaja de forma incremental solo sobre la tarea solicitada y verifica con `dotnet build` / `dotnet test`.

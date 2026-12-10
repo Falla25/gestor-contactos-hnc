@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="GestorContactos.Tests/GestorContactos.Tests.csproj" />
+  <Project Path="GestorContactos/GestorContactos.csproj" />
+</Solution>
