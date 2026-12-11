@@ -1,0 +1,212 @@
+@model ContactFormViewModel
+<div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5 mb-3">Datos del contacto</h2>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="Nombres" class="form-label">Nombres</label>
+                <input id="Nombres" name="Nombres" value="@Model.Nombres" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label for="Apellidos" class="form-label">Apellidos</label>
+                <input id="Apellidos" name="Apellidos" value="@Model.Apellidos" class="form-control" required />
+            </div>
+            <div class="col-md-6">
+                <label for="Dni" class="form-label">DNI</label>
+                <input id="Dni" name="Dni" value="@Model.Dni" class="form-control"
+                       inputmode="numeric" maxlength="8" required />
+            </div>
+            <div class="col-md-6">
+                <label for="Tipo" class="form-label">Tipo de contacto</label>
+                <select id="Tipo" name="Tipo" class="form-select" required>
+                    <option value="">Selecciona un tipo</option>
+                    @foreach (var tipo in Enum.GetValues<ContactType>())
+                    {
+                        <option value="@tipo" selected="@(Model.Tipo == tipo)">@tipo</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-7">
+                <label for="Foto" class="form-label">Foto (JPG, PNG o WebP; máximo 2 MB)</label>
+                <input id="Foto" name="Foto" type="file" class="form-control"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                <div class="form-text">La imagen se valida en el servidor. Deja el campo vacío para conservar la foto actual.</div>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.FotoActualFileName) && Model.Id > 0)
+            {
+                <div class="col-md-5 d-flex align-items-end gap-3">
+                    <img src="@Url.Action("Photo", "Contacts", new { id = Model.Id })"
+                         alt="Foto actual" class="rounded object-fit-cover" width="72" height="72" />
+                    <span class="text-muted">Foto actual</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 class="h5 mb-1">Teléfonos</h2>
+                <p class="text-muted small mb-0">Agrega al menos un número peruano.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-add-row="phone">
+                Agregar teléfono
+            </button>
+        </div>
+        <div data-row-list="phone">
+            @for (var index = 0; index < Model.Phones.Count; index++)
+            {
+                <div class="row g-2 align-items-end mb-2" data-contact-row="phone">
+                    <div class="col-md-7">
+                        <label class="form-label" for="Phones_@(index)__Numero">Número</label>
+                        <input id="Phones_@(index)__Numero" name="Phones[@index].Numero"
+                               value="@Model.Phones[index].Numero" class="form-control"
+                               inputmode="tel" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="Phones_@(index)__Etiqueta">Etiqueta</label>
+                        <select id="Phones_@(index)__Etiqueta" name="Phones[@index].Etiqueta" class="form-select">
+                            <option value="">Selecciona</option>
+                            <option value="Móvil" selected="@(Model.Phones[index].Etiqueta == "Móvil")">Móvil</option>
+                            <option value="Trabajo" selected="@(Model.Phones[index].Etiqueta == "Trabajo")">Trabajo</option>
+                            <option value="Casa" selected="@(Model.Phones[index].Etiqueta == "Casa")">Casa</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-outline-danger w-100" data-remove-row>
+                            Quitar
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+        <template data-row-template="phone">
+            <div class="row g-2 align-items-end mb-2" data-contact-row="phone">
+                <div class="col-md-7">
+                    <label class="form-label" for="Phones___index____Numero">Número</label>
+                    <input id="Phones___index____Numero" name="Phones[__index__].Numero"
+                           class="form-control" inputmode="tel" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="Phones___index____Etiqueta">Etiqueta</label>
+                    <select id="Phones___index____Etiqueta" name="Phones[__index__].Etiqueta" class="form-select">
+                        <option value="">Selecciona</option>
+                        <option value="Móvil">Móvil</option>
+                        <option value="Trabajo">Trabajo</option>
+                        <option value="Casa">Casa</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-outline-danger w-100" data-remove-row>Quitar</button>
+                </div>
+            </div>
+        </template>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <h2 class="h5 mb-1">Correos electrónicos</h2>
+                <p class="text-muted small mb-0">Agrega al menos un correo válido.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-add-row="email">
+                Agregar correo
+            </button>
+        </div>
+        <div data-row-list="email">
+            @for (var index = 0; index < Model.Emails.Count; index++)
+            {
+                <div class="row g-2 align-items-end mb-2" data-contact-row="email">
+                    <div class="col-md-7">
+                        <label class="form-label" for="Emails_@(index)__Correo">Correo</label>
+                        <input id="Emails_@(index)__Correo" name="Emails[@index].Correo"
+                               value="@Model.Emails[index].Correo" class="form-control" type="email" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="Emails_@(index)__Etiqueta">Etiqueta</label>
+                        <select id="Emails_@(index)__Etiqueta" name="Emails[@index].Etiqueta" class="form-select">
+                            <option value="">Selecciona</option>
+                            <option value="Personal" selected="@(Model.Emails[index].Etiqueta == "Personal")">Personal</option>
+                            <option value="Corporativo" selected="@(Model.Emails[index].Etiqueta == "Corporativo")">Corporativo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-outline-danger w-100" data-remove-row>
+                            Quitar
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+        <template data-row-template="email">
+            <div class="row g-2 align-items-end mb-2" data-contact-row="email">
+                <div class="col-md-7">
+                    <label class="form-label" for="Emails___index____Correo">Correo</label>
+                    <input id="Emails___index____Correo" name="Emails[__index__].Correo"
+                           class="form-control" type="email" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="Emails___index____Etiqueta">Etiqueta</label>
+                    <select id="Emails___index____Etiqueta" name="Emails[__index__].Etiqueta" class="form-select">
+                        <option value="">Selecciona</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Corporativo">Corporativo</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-outline-danger w-100" data-remove-row>Quitar</button>
+                </div>
+            </div>
+        </template>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const form = document.currentScript.closest("form");
+        if (!form) return;
+
+        const reindexRows = (kind) => {
+            const rows = form.querySelectorAll(`[data-row-list="${kind}"] [data-contact-row]`);
+            rows.forEach((row, index) => {
+                row.querySelectorAll("[name], [id], label[for]").forEach((element) => {
+                    for (const attribute of ["name", "id", "for"]) {
+                        const value = element.getAttribute(attribute);
+                        if (value) {
+                            element.setAttribute(attribute, value.replace(/__index__|\[\d+\]/g, (match) =>
+                                match === "__index__" ? String(index) : `[${index}]`));
+                        }
+                    }
+                });
+            });
+        };
+
+        form.querySelectorAll("[data-add-row]").forEach((button) => {
+            button.addEventListener("click", () => {
+                const kind = button.dataset.addRow;
+                const template = form.querySelector(`template[data-row-template="${kind}"]`);
+                const rowList = form.querySelector(`[data-row-list="${kind}"]`);
+                rowList.append(template.content.cloneNode(true));
+                reindexRows(kind);
+            });
+        });
+
+        form.addEventListener("click", (event) => {
+            const removeButton = event.target.closest("[data-remove-row]");
+            if (!removeButton) return;
+
+            const row = removeButton.closest("[data-contact-row]");
+            const kind = row.dataset.contactRow;
+            row.remove();
+            reindexRows(kind);
+        });
+
+        reindexRows("phone");
+        reindexRows("email");
+    })();
+</script>

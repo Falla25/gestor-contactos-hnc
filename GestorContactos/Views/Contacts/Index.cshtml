@@ -1,0 +1,116 @@
+@model ContactListFilterViewModel
+@{
+    ViewData["Title"] = "Contactos";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="mb-1">Contactos</h1>
+        <p class="text-muted mb-0">Busca y administra tu directorio.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Agregar contacto</a>
+</div>
+
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @successMessage
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-md">
+        <label for="query" class="form-label">Buscar</label>
+        <input id="query" name="query" value="@Model.Query" class="form-control"
+               placeholder="Nombre, apellido, DNI, teléfono o correo" />
+    </div>
+    <div class="col-md-3">
+        <label for="tipo" class="form-label">Tipo</label>
+        <select id="tipo" name="tipo" class="form-select">
+            <option value="" selected="@(Model.Tipo is null)">Todos</option>
+            <option value="@ContactType.Cliente" selected="@(Model.Tipo == ContactType.Cliente)">Cliente</option>
+            <option value="@ContactType.Proveedor" selected="@(Model.Tipo == ContactType.Proveedor)">Proveedor</option>
+            <option value="@ContactType.Ambos" selected="@(Model.Tipo == ContactType.Ambos)">Ambos</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+        <a asp-action="Index" class="btn btn-link">Limpiar</a>
+    </div>
+</form>
+
+@if (Model.Contacts.Count == 0)
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <h2 class="h5">No se encontraron contactos</h2>
+            <p class="text-muted mb-3">Prueba otra búsqueda o agrega un contacto nuevo.</p>
+            <a asp-action="Create" class="btn btn-primary">Agregar contacto</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Contacto</th>
+                    <th scope="col">DNI</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Teléfonos</th>
+                    <th scope="col">Correos</th>
+                    <th scope="col" class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var contact in Model.Contacts)
+                {
+                    var initials = string.Concat(
+                        contact.Nombres.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .Take(1).Select(part => part[0]),
+                        contact.Apellidos.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .Take(1).Select(part => part[0]));
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                @if (!string.IsNullOrEmpty(contact.FotoFileName))
+                                {
+                                    <img src="@Url.Action("Photo", new { id = contact.Id })"
+                                         alt="Foto de @contact.Nombres @contact.Apellidos"
+                                         class="rounded-circle object-fit-cover"
+                                         width="48" height="48" />
+                                }
+                                else
+                                {
+                                    <span class="rounded-circle bg-light d-inline-flex justify-content-center align-items-center fw-semibold"
+                                          style="width:48px;height:48px" aria-hidden="true">@initials</span>
+                                }
+                                <span class="fw-semibold">@contact.Nombres @contact.Apellidos</span>
+                            </div>
+                        </td>
+                        <td>@contact.Dni</td>
+                        <td><span class="badge text-bg-light">@contact.Tipo</span></td>
+                        <td>@string.Join(", ", contact.Phones.Select(phone => phone.Numero))</td>
+                        <td>@string.Join(", ", contact.Emails.Select(email => email.Correo))</td>
+                        <td>
+                            <div class="d-flex justify-content-end gap-2">
+                                <a asp-action="Details" asp-route-id="@contact.Id"
+                                   class="btn btn-sm btn-outline-secondary">Ver</a>
+                                <a asp-action="Edit" asp-route-id="@contact.Id"
+                                   class="btn btn-sm btn-outline-primary">Editar</a>
+                                <form asp-action="Delete" asp-route-id="@contact.Id" method="post"
+                                      asp-antiforgery="false"
+                                      onsubmit="return confirm('¿Eliminar este contacto? Esta acción no se puede deshacer.');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

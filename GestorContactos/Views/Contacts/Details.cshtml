@@ -1,0 +1,67 @@
+@model Contact
+@{
+    ViewData["Title"] = "Detalle del contacto";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <a asp-action="Index" class="text-decoration-none">&larr; Volver a contactos</a>
+        <h1 class="mt-2 mb-0">@Model.Nombres @Model.Apellidos</h1>
+    </div>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Editar contacto</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="row g-4">
+            <div class="col-md-4 col-lg-3 text-center">
+                @if (!string.IsNullOrEmpty(Model.FotoFileName))
+                {
+                    <img src="@Url.Action("Photo", new { id = Model.Id })"
+                         alt="Foto de @Model.Nombres @Model.Apellidos"
+                         class="img-fluid rounded object-fit-cover"
+                         style="max-height:280px" />
+                }
+                else
+                {
+                    <div class="bg-light rounded d-flex align-items-center justify-content-center text-muted"
+                         style="height:220px">Sin foto</div>
+                }
+            </div>
+            <div class="col-md-8 col-lg-9">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Identificador</dt>
+                    <dd class="col-sm-8">@Model.Id</dd>
+                    <dt class="col-sm-4">DNI</dt>
+                    <dd class="col-sm-8">@Model.Dni</dd>
+                    <dt class="col-sm-4">Tipo</dt>
+                    <dd class="col-sm-8">@Model.Tipo</dd>
+                    <dt class="col-sm-4">Registrado por (ID)</dt>
+                    <dd class="col-sm-8">@Model.CreatedByUserId</dd>
+                    <dt class="col-sm-4">Teléfonos</dt>
+                    <dd class="col-sm-8">
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var phone in Model.Phones)
+                            {
+                                <li>@phone.Numero <span class="text-muted">(@phone.Etiqueta)</span></li>
+                            }
+                        </ul>
+                    </dd>
+                    <dt class="col-sm-4">Correos</dt>
+                    <dd class="col-sm-8">
+                        <ul class="list-unstyled mb-0">
+                            @foreach (var email in Model.Emails)
+                            {
+                                <li>@email.Correo <span class="text-muted">(@email.Etiqueta)</span></li>
+                            }
+                        </ul>
+                    </dd>
+                    <dt class="col-sm-4">Creado</dt>
+                    <dd class="col-sm-8">@Model.CreatedAt.ToString("g")</dd>
+                    <dt class="col-sm-4">Última actualización</dt>
+                    <dd class="col-sm-8">@(Model.UpdatedAt?.ToString("g") ?? "Sin modificaciones")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
