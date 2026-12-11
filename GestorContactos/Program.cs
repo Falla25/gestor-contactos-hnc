@@ -58,6 +58,8 @@ builder.Services
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
+builder.Services.AddScoped<IContactService, ContactService>();
 
 var app = builder.Build();
 await DbSeeder.SeedAsync(app.Services);
